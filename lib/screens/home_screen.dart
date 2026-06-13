@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+
+import '../theme.dart';
+import 'history_screen.dart';
+import 'phrases_screen.dart';
+import 'scan_screen.dart';
+import 'settings_screen.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _index = 0;
+
+  static const _pages = [
+    ScanScreen(),
+    PhrasesScreen(),
+    HistoryScreen(),
+    SettingsScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(index: _index, children: _pages),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        indicatorColor: kBrand.withValues(alpha: 0.15),
+        destinations: const [
+          NavigationDestination(
+              icon: Icon(Icons.camera_alt_outlined),
+              selectedIcon: Icon(Icons.camera_alt),
+              label: 'スキャン'),
+          NavigationDestination(
+              icon: Icon(Icons.translate_outlined),
+              selectedIcon: Icon(Icons.translate),
+              label: 'フレーズ'),
+          NavigationDestination(
+              icon: Icon(Icons.history_outlined),
+              selectedIcon: Icon(Icons.history),
+              label: '履歴'),
+          NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings),
+              label: '設定'),
+        ],
+      ),
+    );
+  }
+}
