@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../data/restrictions_catalog.dart';
 import '../logic/matcher.dart';
 import '../logic/ocr_service.dart';
+import '../monetize/ad_service.dart';
 import '../providers/profile_provider.dart';
 import '../theme.dart';
 import 'profile_edit_screen.dart';
@@ -44,6 +45,7 @@ class _ScanScreenState extends State<ScanScreen> {
       if (!mounted) return;
       Navigator.push(context,
           MaterialPageRoute(builder: (_) => ResultScreen(result: result)));
+      AdService.instance.maybeShowInterstitial();
     } catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);

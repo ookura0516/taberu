@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/phrases_catalog.dart';
+import '../monetize/pro_upgrade_tile.dart';
 import '../providers/profile_provider.dart';
 import '../theme.dart';
 import 'profile_edit_screen.dart';
@@ -32,6 +33,8 @@ class SettingsScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _pickLang(context),
           ),
+          const Divider(),
+          const ProUpgradeTile(accentColor: kBrand),
           const Divider(),
           AboutListTile(
             icon: const Icon(Icons.info_outline, color: kBrand),

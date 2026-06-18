@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../monetize/banner_ad_widget.dart';
 import '../theme.dart';
 import 'history_screen.dart';
 import 'phrases_screen.dart';
@@ -26,7 +27,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _index, children: _pages),
+      body: Column(
+        children: [
+          Expanded(child: IndexedStack(index: _index, children: _pages)),
+          const BannerAdWidget(),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
