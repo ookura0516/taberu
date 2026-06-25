@@ -28,7 +28,7 @@
         <!-- AdMob App ID（現在は Google 公式テスト ID。本番 ID に置換すること）。 -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-9199154622597369~7125188843" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

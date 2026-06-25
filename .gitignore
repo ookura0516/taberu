@@ -51,3 +51,14 @@ android/key.properties
 
 # Kotlin compiler sessions
 android/.kotlin/
+
+# Claude Code local settings
+.claude/settings.local.json
+key.properties
+**/key.properties
+.env
+*.aab
+*.ipa
+*_release_artifacts/
+marketing/
+marketing_manga/

@@ -2,16 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>広告の最適化のために使用します。許可しない場合も、表示される広告の数は変わりません。</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
-	<key>NSCameraUsageDescription</key>
-	<string>メニューや食品パッケージを撮影して、食事制限に合うかを判定するためにカメラを使用します。撮影した画像は端末内でのみ処理され、外部に送信されません。</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>判定するメニューや食品パッケージの写真を選ぶために写真ライブラリにアクセスします。選んだ画像は端末内でのみ処理されます。</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -32,8 +24,16 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-9199154622597369~6542734918</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>メニューや食品パッケージを撮影して、食事制限に合うかを判定するためにカメラを使用します。撮影した画像は端末内でのみ処理され、外部に送信されません。</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>判定するメニューや食品パッケージの写真を選ぶために写真ライブラリにアクセスします。選んだ画像は端末内でのみ処理されます。</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>広告の最適化のために使用します。許可しない場合も、表示される広告の数は変わりません。</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -61,6 +61,8 @@
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>UIRequiresFullScreen</key>
+	<true/>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

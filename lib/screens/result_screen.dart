@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../data/restrictions_catalog.dart';
+import '../models/restriction.dart';
 import '../models/scan_result.dart';
 import '../theme.dart';
 import 'phrases_screen.dart';
@@ -8,6 +11,82 @@ import 'phrases_screen.dart';
 class ResultScreen extends StatelessWidget {
   const ResultScreen({super.key, required this.result});
   final ScanResult result;
+
+  /// Per-category Japanese hashtags appended to shared posts so the same
+  /// restriction community can discover one another's scans on SNS.
+  static const Map<RCategory, String> _categoryHashtag = {
+    RCategory.allergy: '#食物アレルギー',
+    RCategory.diet: '#食事制限',
+    RCategory.religion: '#食の戒律',
+    RCategory.other: '#食事制限',
+  };
+
+  /// A few restriction ids map to a well-known, searchable hashtag.
+  static const Map<String, String> _restrictionHashtag = {
+    'vegan': '#ヴィーガン対応',
+    'vegetarian': '#ベジタリアン対応',
+    'halal': '#ハラール対応',
+    'kosher': '#コーシャ対応',
+    'gluten_free': '#グルテンフリー',
+    'no_dairy': '#乳製品不使用',
+  };
+
+  /// Build the SNS post text: a verdict line + active restriction labels +
+  /// auto hashtags. Kept dependency-free so it can be copied to the clipboard.
+  String _buildShareText() {
+    final style = VerdictStyle.of(result.overall);
+    final verdictMark = switch (result.overall) {
+      Verdict.danger => '🚫',
+      Verdict.caution => '⚠️',
+      Verdict.ok => '✅',
+    };
+
+    // Collect the restrictions that were active in this scan (in order).
+    final restrictions = result.hits
+        .map((h) => kRestrictionById[h.restrictionId])
+        .whereType<Restriction>()
+        .toList();
+
+    final tags = <String>{'#TABERU'};
+    for (final r in restrictions) {
+      tags.add(_restrictionHashtag[r.id] ?? _categoryHashtag[r.category]!);
+    }
+
+    final lines = <String>[
+      '$verdictMark TABERU? の判定: ${style.label}（${style.headline}）',
+    ];
+    if (restrictions.isNotEmpty) {
+      final names = restrictions.map((r) => r.label).take(4).join('・');
+      lines.add('制限: $names');
+    }
+    lines.add('');
+    lines.add('食事制限スキャナー「TABERU?」で原材料をチェックしました。');
+    lines.add(tags.join(' '));
+    return lines.join('\n');
+  }
+
+  Future<void> _share(BuildContext context) async {
+    final text = _buildShareText();
+    // Anchor the share sheet to the tapped button so iPad (popover) is happy.
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box != null && box.hasSize
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: text, sharePositionOrigin: origin),
+      );
+    } catch (_) {
+      // Fall back to the clipboard if the native sheet is unavailable.
+      await Clipboard.setData(ClipboardData(text: text));
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('共有用のテキストをコピーしました。SNSアプリに貼り付けて投稿できます。'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +152,17 @@ class ResultScreen extends StatelessWidget {
                           builder: (_) => const PhrasesScreen())),
                   icon: const Icon(Icons.translate),
                   label: const Text('現地語で確認フレーズを見せる'),
+                ),
+                const SizedBox(height: 8),
+                // Share the verdict with auto hashtags to spread on SNS.
+                // Builder gives the button its own context so the iPad share
+                // popover anchors to the button rect.
+                Builder(
+                  builder: (buttonContext) => OutlinedButton.icon(
+                    onPressed: () => _share(buttonContext),
+                    icon: const Icon(Icons.share),
+                    label: const Text('判定結果をSNSで共有'),
+                  ),
                 ),
                 const SizedBox(height: 20),
                 _rawText(context),

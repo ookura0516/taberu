@@ -1,7 +1,7 @@
 name: taberu
 description: "TABERU? — 食事制限スキャナー。メニューや食品パッケージを撮って、アレルギー・ヴィーガン・ハラール・グルテンフリーなどの条件で食べられるか即判定。"
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+20
 
 environment:
   sdk: ^3.11.4
@@ -18,9 +18,12 @@ dependencies:
   google_mlkit_text_recognition: ^0.15.0
   image_picker: ^1.1.2
   intl: ^0.20.2
+  share_plus: ^13.1.0
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.1
