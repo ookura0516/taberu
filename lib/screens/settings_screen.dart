@@ -6,6 +6,7 @@ import '../monetize/pro_upgrade_tile.dart';
 import '../providers/profile_provider.dart';
 import '../theme.dart';
 import 'profile_edit_screen.dart';
+import 'package:ookura_compat/ookura_compat.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -16,8 +17,12 @@ class SettingsScreen extends StatelessWidget {
     final lang = kPhraseLangByCode[profile.langCode] ?? kPhraseLangs.first;
     return Scaffold(
       appBar: AppBar(title: const Text('設定')),
-      body: ListView(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: ListView(
         children: [
+          const NoticeBanner(),
           ListTile(
             leading: const Icon(Icons.tune, color: kBrand),
             title: const Text('マイ制限を編集'),
@@ -52,6 +57,7 @@ class SettingsScreen extends StatelessWidget {
             ],
             child: const Text('このアプリについて'),
           ),
+          const MoreAppsTile(),
           const ListTile(
             leading: Icon(Icons.lock_outline, color: kBrand),
             title: Text('プライバシー'),
@@ -67,6 +73,8 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ],
+          ),
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import '../data/dish_catalog.dart';
 import '../data/restrictions_catalog.dart';
 import '../models/scan_result.dart';
 
@@ -48,6 +49,15 @@ class Matcher {
     final hasText = rawText.trim().length >= 2;
     final hits = <RestrictionHit>[];
 
+    // 原材料表示が無く品名だけのメニューでも目安を出すため、
+    // 料理名の辞書も照合する。ここからの判定は「要確認」止まり。
+    final matchedDishes = <Dish>[];
+    for (final d in kDishes) {
+      if (d.names.any((n) => _contains(lower, n.toLowerCase()))) {
+        matchedDishes.add(d);
+      }
+    }
+
     for (final id in activeIds) {
       final r = kRestrictionById[id];
       if (r == null) continue;
@@ -67,10 +77,15 @@ class Matcher {
         }
       }
 
+      final dishMatches = [
+        for (final d in matchedDishes)
+          if (d.likelyRestrictionIds.contains(id)) d.label,
+      ];
+
       Verdict v;
       if (dangerMatches.isNotEmpty) {
         v = Verdict.danger;
-      } else if (cautionMatches.isNotEmpty) {
+      } else if (cautionMatches.isNotEmpty || dishMatches.isNotEmpty) {
         v = Verdict.caution;
       } else {
         v = Verdict.ok;
@@ -80,6 +95,7 @@ class Matcher {
         verdict: v,
         dangerMatches: dangerMatches,
         cautionMatches: cautionMatches,
+        dishMatches: dishMatches,
       ));
     }
 

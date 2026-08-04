@@ -12,12 +12,21 @@ class RestrictionHit {
   final List<String> dangerMatches; // 一致した危険キーワード
   final List<String> cautionMatches; // 一致した注意キーワード
 
+  /// 料理名から推定した根拠（例: カルボナーラ）。
+  /// レシピは店ごとに違うので、ここが理由の場合は必ず「要確認」止まりにする。
+  final List<String> dishMatches;
+
   const RestrictionHit({
     required this.restrictionId,
     required this.verdict,
     this.dangerMatches = const [],
     this.cautionMatches = const [],
+    this.dishMatches = const [],
   });
+
+  /// 成分の記載ではなく、料理名だけから推定した判定か。
+  bool get isDishOnly =>
+      dishMatches.isNotEmpty && dangerMatches.isEmpty && cautionMatches.isEmpty;
 }
 
 /// スキャン全体の判定結果。

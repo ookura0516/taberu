@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'ookura/boot.dart';
 
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:ookura_compat/ookura_compat.dart';
 
 import 'monetize/ad_service.dart';
 import 'monetize/iap_service.dart';
@@ -17,19 +19,36 @@ const bool kScreenshotMode = bool.fromEnvironment('SCREENSHOT_MODE');
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await bootOokura();
+
+  try { await OokuraCore.instance.init(appId: 'taberu'); } catch (_) {}
 
   // iOS の ATT は広告初期化より先に要求する。
   if (Platform.isIOS && !kScreenshotMode) {
-    final status = await AppTrackingTransparency.trackingAuthorizationStatus;
-    if (status == TrackingStatus.notDetermined) {
-      await Future.delayed(const Duration(milliseconds: 200));
-      await AppTrackingTransparency.requestTrackingAuthorization();
+    try {
+      final status = await AppTrackingTransparency.trackingAuthorizationStatus
+          .timeout(const Duration(seconds: 4));
+      if (status == TrackingStatus.notDetermined) {
+        await Future.delayed(const Duration(milliseconds: 200));
+        await AppTrackingTransparency.requestTrackingAuthorization()
+            .timeout(const Duration(seconds: 4));
+      }
+    } catch (e) {
+      // ignore init failure; ensure app still launches
     }
   }
 
-  await IapService.instance.initialize();
+  try {
+    await IapService.instance.initialize().timeout(const Duration(seconds: 4));
+  } catch (e) {
+    // ignore init failure; ensure app still launches
+  }
   if (!kScreenshotMode) {
-    await AdService.instance.initialize();
+    try {
+      await AdService.instance.initialize().timeout(const Duration(seconds: 4));
+    } catch (e) {
+      // ignore init failure; ensure app still launches
+    }
   }
 
   runApp(const TaberuApp());

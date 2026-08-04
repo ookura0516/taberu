@@ -1,0 +1,63 @@
+name: taberu
+description: "TABERU? — 食事制限スキャナー。メニューや食品パッケージを撮って、アレルギー・ヴィーガン・ハラール・グルテンフリーなどの条件で食べられるか即判定。"
+publish_to: 'none'
+version: 2.5.0+2500
+
+environment:
+  sdk: ^3.11.4
+
+dependencies:
+  # >>> ookura-core managed (okr) — 手編集禁止
+  ookura_foundation:
+    path: ../ookura_core/packages/ookura_foundation
+  ookura_remote:
+    path: ../ookura_core/packages/ookura_remote
+  ookura_settings:
+    path: ../ookura_core/packages/ookura_settings
+  ookura_promo:
+    path: ../ookura_core/packages/ookura_promo
+  ookura_review:
+    path: ../ookura_core/packages/ookura_review
+  ookura_backup:
+    path: ../ookura_core/packages/ookura_backup
+  ookura_streak:
+    path: ../ookura_core/packages/ookura_streak
+  # <<< ookura-core managed
+
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # 横断基盤（クロスプロモ / リモートお知らせ / Kill Switch / 設定テンプレ）
+  ookura_compat:
+    path: ../ookura_core/packages/ookura_compat
+  # 振り返りグラフ（②charts）。月別スキャン数の棒グラフ・スキャン日ヒートマップを共通Painterで描く。
+  ookura_charts:
+    path: ../ookura_core/packages/ookura_charts
+  # charts の Heatmap に渡す LocalDay 用。
+  provider: ^6.1.2
+  shared_preferences: ^2.3.2
+  google_mobile_ads: ^5.1.0
+  in_app_purchase: ^3.2.0
+  app_tracking_transparency: ^2.0.6
+  google_mlkit_text_recognition: ^0.15.0
+  image_picker: ^1.1.2
+  intl: ^0.20.2
+  share_plus: ^13.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter:
+  uses-material-design: true
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/icon.png"
+  remove_alpha_ios: true
+  background_color_ios: "#E8542B"

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../monetize/banner_ad_widget.dart';
 import '../theme.dart';
 import 'history_screen.dart';
+import 'insights_screen.dart';
 import 'phrases_screen.dart';
 import 'scan_screen.dart';
 import 'settings_screen.dart';
@@ -21,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ScanScreen(),
     PhrasesScreen(),
     HistoryScreen(),
+    InsightsScreen(),
     SettingsScreen(),
   ];
 
@@ -50,6 +52,10 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icon(Icons.history_outlined),
               selectedIcon: Icon(Icons.history),
               label: '履歴'),
+          NavigationDestination(
+              icon: Icon(Icons.insights_outlined),
+              selectedIcon: Icon(Icons.insights),
+              label: '振り返り'),
           NavigationDestination(
               icon: Icon(Icons.settings_outlined),
               selectedIcon: Icon(Icons.settings),

@@ -204,12 +204,17 @@ class ResultScreen extends StatelessWidget {
                       style: const TextStyle(
                           fontWeight: FontWeight.bold, fontSize: 15)),
                   const SizedBox(height: 4),
-                  Text(
-                    matches.isEmpty
-                        ? ''
-                        : '一致した語: ${matches.take(8).join('、')}',
-                    style: TextStyle(fontSize: 12.5, color: c),
-                  ),
+                  if (matches.isNotEmpty)
+                    Text(
+                      '一致した語: ${matches.take(8).join('、')}',
+                      style: TextStyle(fontSize: 12.5, color: c),
+                    ),
+                  if (h.dishMatches.isNotEmpty)
+                    Text(
+                      '料理名から推定: ${h.dishMatches.take(4).join('、')}'
+                      '（レシピは店によって違います）',
+                      style: TextStyle(fontSize: 12.5, color: c),
+                    ),
                 ],
               ),
             ),
