@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../providers/profile_provider.dart';
 import '../theme.dart';
 import 'result_screen.dart';
+import 'safe_list_screen.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
@@ -18,6 +19,13 @@ class HistoryScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('スキャン履歴'),
         actions: [
+          IconButton(
+            tooltip: '食べられたものリスト',
+            icon: const Icon(Icons.star_outline),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SafeListScreen()),
+            ),
+          ),
           if (history.isNotEmpty)
             IconButton(
               tooltip: '履歴を消去',

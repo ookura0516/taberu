@@ -1,7 +1,7 @@
 name: taberu
 description: "TABERU? — 食事制限スキャナー。メニューや食品パッケージを撮って、アレルギー・ヴィーガン・ハラール・グルテンフリーなどの条件で食べられるか即判定。"
 publish_to: 'none'
-version: 2.6.0+2600
+version: 2.7.0+2700
 
 environment:
   sdk: ^3.11.4

@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../data/restrictions_catalog.dart';
 import '../models/restriction.dart';
 import '../models/scan_result.dart';
+import '../providers/profile_provider.dart';
 import '../theme.dart';
 import 'phrases_screen.dart';
+import 'safe_list_screen.dart';
 
 class ResultScreen extends StatelessWidget {
   const ResultScreen({super.key, required this.result});
@@ -88,11 +91,41 @@ class ResultScreen extends StatelessWidget {
     }
   }
 
+  /// この結果を「また食べたい」としてセーフリストに保存する。
+  /// 先に空の記録を作ってから編集シートを出すので、名前を書かずに閉じても残る。
+  Future<void> _saveToSafeList(BuildContext context) async {
+    final provider = context.read<ProfileProvider>();
+    final saved = provider.addSafe(result);
+    final edited = await showSafeItemEditor(context, saved);
+    if (edited != null) provider.updateSafe(edited);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('食べられたものリストに保存しました'),
+        action: SnackBarAction(
+          label: '見る',
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const SafeListScreen()),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final style = VerdictStyle.of(result.overall);
     return Scaffold(
-      appBar: AppBar(title: const Text('判定結果')),
+      appBar: AppBar(
+        title: const Text('判定結果'),
+        actions: [
+          IconButton(
+            tooltip: 'また食べたい（保存）',
+            icon: const Icon(Icons.star_border),
+            onPressed: () => _saveToSafeList(context),
+          ),
+        ],
+      ),
       body: ListView(
         children: [
           // 全体判定バナー
