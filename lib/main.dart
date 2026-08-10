@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:ookura_boot/ookura_boot.dart';
+import 'gen/ookura_boot_config.g.dart';
 import 'ookura/boot.dart';
 
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
@@ -17,41 +19,50 @@ import 'theme.dart';
 /// `--dart-define=SCREENSHOT_MODE=true` で ATT/広告などのダイアログをスキップ。
 const bool kScreenshotMode = bool.fromEnvironment('SCREENSHOT_MODE');
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await bootOokura();
+void main() {
+  // 安全起動。runApp が最初に走り、初期化は下の BootTask で追いかける。
+  // 例外は runZonedGuarded / PlatformDispatcher.onError / ErrorWidget.builder
+  // の3経路で拾われ、白画面にはならない。
+  ookuraGuardedMain(
+    config: kOokuraBootConfig,
+    appBuilder: (boot) => const TaberuApp(),
+    tasks: () => [
+      // 旧 main() の初期化。タイムアウト付きで、失敗しても起動は続く。
+      BootTask('legacy-init', () async {
+          await bootOokura();
 
-  try { await OokuraCore.instance.init(appId: 'taberu'); } catch (_) {}
+          try { await OokuraCore.instance.init(appId: 'taberu'); } catch (_) {}
 
-  // iOS の ATT は広告初期化より先に要求する。
-  if (Platform.isIOS && !kScreenshotMode) {
-    try {
-      final status = await AppTrackingTransparency.trackingAuthorizationStatus
-          .timeout(const Duration(seconds: 4));
-      if (status == TrackingStatus.notDetermined) {
-        await Future.delayed(const Duration(milliseconds: 200));
-        await AppTrackingTransparency.requestTrackingAuthorization()
-            .timeout(const Duration(seconds: 4));
-      }
-    } catch (e) {
-      // ignore init failure; ensure app still launches
-    }
-  }
+          // iOS の ATT は広告初期化より先に要求する。
+          if (Platform.isIOS && !kScreenshotMode) {
+            try {
+              final status = await AppTrackingTransparency.trackingAuthorizationStatus
+                  .timeout(const Duration(seconds: 4));
+              if (status == TrackingStatus.notDetermined) {
+                await Future.delayed(const Duration(milliseconds: 200));
+                await AppTrackingTransparency.requestTrackingAuthorization()
+                    .timeout(const Duration(seconds: 4));
+              }
+            } catch (e) {
+              // ignore init failure; ensure app still launches
+            }
+          }
 
-  try {
-    await IapService.instance.initialize().timeout(const Duration(seconds: 4));
-  } catch (e) {
-    // ignore init failure; ensure app still launches
-  }
-  if (!kScreenshotMode) {
-    try {
-      await AdService.instance.initialize().timeout(const Duration(seconds: 4));
-    } catch (e) {
-      // ignore init failure; ensure app still launches
-    }
-  }
-
-  runApp(const TaberuApp());
+          try {
+            await IapService.instance.initialize().timeout(const Duration(seconds: 4));
+          } catch (e) {
+            // ignore init failure; ensure app still launches
+          }
+          if (!kScreenshotMode) {
+            try {
+              await AdService.instance.initialize().timeout(const Duration(seconds: 4));
+            } catch (e) {
+              // ignore init failure; ensure app still launches
+            }
+          }
+      }, timeout: const Duration(seconds: 12)),
+    ],
+  );
 }
 
 class TaberuApp extends StatelessWidget {
