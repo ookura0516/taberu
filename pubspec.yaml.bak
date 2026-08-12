@@ -1,7 +1,7 @@
 name: taberu
 description: "TABERU? — 食事制限スキャナー。メニューや食品パッケージを撮って、アレルギー・ヴィーガン・ハラール・グルテンフリーなどの条件で食べられるか即判定。"
 publish_to: 'none'
-version: 2.5.0+2500
+version: 2.7.0+2700
 
 environment:
   sdk: ^3.11.4
@@ -10,18 +10,20 @@ dependencies:
   # >>> ookura-core managed (okr) — 手編集禁止
   ookura_foundation:
     path: ../ookura_core/packages/ookura_foundation
-  ookura_remote:
-    path: ../ookura_core/packages/ookura_remote
-  ookura_settings:
-    path: ../ookura_core/packages/ookura_settings
-  ookura_promo:
-    path: ../ookura_core/packages/ookura_promo
-  ookura_review:
-    path: ../ookura_core/packages/ookura_review
   ookura_backup:
     path: ../ookura_core/packages/ookura_backup
+  ookura_promo:
+    path: ../ookura_core/packages/ookura_promo
+  ookura_remote:
+    path: ../ookura_core/packages/ookura_remote
+  ookura_review:
+    path: ../ookura_core/packages/ookura_review
+  ookura_settings:
+    path: ../ookura_core/packages/ookura_settings
   ookura_streak:
     path: ../ookura_core/packages/ookura_streak
+  ookura_meta:
+    path: ../ookura_core/packages/ookura_meta
   # <<< ookura-core managed
 
   flutter:
