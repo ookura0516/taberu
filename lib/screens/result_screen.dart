@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:ookura_promo/ookura_promo.dart';
+import 'package:ookura_review/ookura_review.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -69,16 +71,21 @@ class ResultScreen extends StatelessWidget {
   }
 
   Future<void> _share(BuildContext context) async {
-    final text = _buildShareText();
     // Anchor the share sheet to the tapped button so iPad (popover) is happy.
+    // 位置は await をまたぐ前に取る（またぐと context が死んでいることがある）。
     final box = context.findRenderObject() as RenderBox?;
     final origin = box != null && box.hasSize
         ? box.localToGlobal(Offset.zero) & box.size
         : null;
+    // 共有文にストアリンクが無いと、拡散しても流入に変わらない。
+    final text = await withStoreLink(_buildShareText(), campaign: 'share_result');
     try {
       await SharePlus.instance.share(
         ShareParams(text: text, sharePositionOrigin: origin),
       );
+      // 共有まで進むのは役に立ったとき。
+      await ReviewModule.instance.signal();
+      await ReviewModule.instance.maybeRequest();
     } catch (_) {
       // Fall back to the clipboard if the native sheet is unavailable.
       await Clipboard.setData(ClipboardData(text: text));
@@ -98,6 +105,8 @@ class ResultScreen extends StatelessWidget {
     final saved = provider.addSafe(result);
     final edited = await showSafeItemEditor(context, saved);
     if (edited != null) provider.updateSafe(edited);
+    // 「また食べられる」と分かった瞬間＝このアプリが効いた瞬間。
+    await ReviewModule.instance.signal();
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

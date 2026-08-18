@@ -6,6 +6,6 @@ const OokuraAppContext kOokuraContext = OokuraAppContext(
   appId: 'taberu',
   displayName: 'TABERU?',
   genres: [],
-  ios: OokuraIosInfo(storeId: '', scheme: 'ookura-taberu'),
+  ios: OokuraIosInfo(storeId: '6781907956', scheme: 'ookura-taberu'),
   tier: 'A',
 );

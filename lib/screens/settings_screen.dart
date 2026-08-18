@@ -7,6 +7,8 @@ import '../providers/profile_provider.dart';
 import '../theme.dart';
 import 'profile_edit_screen.dart';
 import 'package:ookura_compat/ookura_compat.dart';
+import 'package:ookura_review/ookura_review.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -41,10 +43,21 @@ class SettingsScreen extends StatelessWidget {
           const Divider(),
           const ProUpgradeTile(accentColor: kBrand),
           const Divider(),
-          AboutListTile(
+          ListTile(
+            leading: const Icon(Icons.star_outline, color: kBrand),
+            title: const Text('レビューを書く'),
+            trailing: const Icon(Icons.open_in_new, size: 18),
+            onTap: () => ReviewModule.instance.openStoreListing(),
+          ),
+          // バージョンは PackageInfo から出す（固定文字列は必ず古くなる）。
+          FutureBuilder<PackageInfo>(
+            future: PackageInfo.fromPlatform(),
+            builder: (context, snap) => AboutListTile(
             icon: const Icon(Icons.info_outline, color: kBrand),
             applicationName: 'TABERU?',
-            applicationVersion: 'v1.0.0',
+            applicationVersion: snap.hasData
+                ? 'v${snap.data!.version} (${snap.data!.buildNumber})'
+                : '',
             applicationLegalese: '© 2026 TABERU?\n食事制限スキャナー',
             aboutBoxChildren: const [
               SizedBox(height: 12),
@@ -56,6 +69,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ],
             child: const Text('このアプリについて'),
+            ),
           ),
           const MoreAppsTile(),
           const ListTile(

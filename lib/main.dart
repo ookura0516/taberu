@@ -6,7 +6,6 @@ import 'ookura/boot.dart';
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:ookura_compat/ookura_compat.dart';
 
 import 'monetize/ad_service.dart';
 import 'monetize/iap_service.dart';
@@ -31,7 +30,6 @@ void main() {
       BootTask('legacy-init', () async {
           await bootOokura();
 
-          try { await OokuraCore.instance.init(appId: 'taberu'); } catch (_) {}
 
           // iOS の ATT は広告初期化より先に要求する。
           if (Platform.isIOS && !kScreenshotMode) {
