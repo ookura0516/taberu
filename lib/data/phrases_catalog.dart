@@ -13,6 +13,10 @@ class PhraseLang {
   final String allergyIntro; // 例: "I have food allergies to:"
   final String containsQ; // 例: "Does this dish contain any of them?"
   final String thanks;
+
+  /// 検出した成分名を差し込む質問テンプレート。`{item}` を成分名で置換する。
+  /// 例: 'Does this contain "{item}"?'。空なら英語にフォールバックする。
+  final String containsItemQ;
   final Map<String, String> sentences; // 制限id -> 全文
   final Map<String, String> nouns; // 制限id -> 名詞
 
@@ -23,6 +27,7 @@ class PhraseLang {
     required this.allergyIntro,
     required this.containsQ,
     required this.thanks,
+    this.containsItemQ = '',
     this.sentences = const {},
     this.nouns = const {},
   });
@@ -35,6 +40,7 @@ const PhraseLang _en = PhraseLang(
   allergyIntro: 'I have a food allergy. I cannot eat:',
   containsQ: 'Does this dish contain any of these?',
   thanks: 'Thank you very much for your help.',
+  containsItemQ: 'Does this contain "{item}"?',
   sentences: {
     'vegan':
         'I am vegan. I cannot eat any animal products: no meat, fish, eggs, dairy, or honey.',
@@ -85,6 +91,7 @@ const PhraseLang _zh = PhraseLang(
   allergyIntro: '我有食物过敏，不能吃：',
   containsQ: '请问这道菜里含有这些成分吗？',
   thanks: '非常感谢您的帮助。',
+  containsItemQ: '请问这里面有“{item}”吗？',
   sentences: {
     'vegan': '我吃纯素，不能吃任何动物性食品：肉、鱼、蛋、奶和蜂蜜都不行。',
     'vegetarian': '我吃素，不能吃肉和鱼（包括高汤和鱼露）。',
@@ -114,6 +121,7 @@ const PhraseLang _ko = PhraseLang(
   allergyIntro: '저는 음식 알레르기가 있어요. 다음을 먹을 수 없어요:',
   containsQ: '이 음식에 이 재료가 들어 있나요?',
   thanks: '도와주셔서 정말 감사합니다.',
+  containsItemQ: '여기에 "{item}"이(가) 들어 있나요?',
   sentences: {
     'vegan': '저는 비건이에요. 고기, 생선, 계란, 유제품, 꿀 등 동물성 식품은 못 먹어요.',
     'vegetarian': '저는 채식주의자예요. 고기와 생선(육수, 액젓 포함)을 못 먹어요.',
@@ -143,6 +151,7 @@ const PhraseLang _fr = PhraseLang(
   allergyIntro: "J'ai une allergie alimentaire. Je ne peux pas manger :",
   containsQ: 'Ce plat contient-il un de ces ingrédients ?',
   thanks: 'Merci beaucoup de votre aide.',
+  containsItemQ: 'Est-ce que cela contient « {item} » ?',
   sentences: {
     'vegan':
         "Je suis végane. Je ne mange aucun produit animal : ni viande, ni poisson, ni œufs, ni produits laitiers, ni miel.",
@@ -180,6 +189,7 @@ const PhraseLang _es = PhraseLang(
   allergyIntro: 'Tengo alergia alimentaria. No puedo comer:',
   containsQ: '¿Este plato contiene alguno de estos ingredientes?',
   thanks: 'Muchas gracias por su ayuda.',
+  containsItemQ: '¿Esto contiene "{item}"?',
   sentences: {
     'vegan':
         'Soy vegano/a. No como ningún producto animal: ni carne, ni pescado, ni huevos, ni lácteos, ni miel.',
@@ -216,6 +226,7 @@ const PhraseLang _it = PhraseLang(
   allergyIntro: 'Ho un\'allergia alimentare. Non posso mangiare:',
   containsQ: 'Questo piatto contiene uno di questi ingredienti?',
   thanks: 'Grazie mille per l\'aiuto.',
+  containsItemQ: 'Questo contiene "{item}"?',
   sentences: {
     'vegan':
         'Sono vegano/a. Non mangio prodotti animali: né carne, né pesce, né uova, né latticini, né miele.',
@@ -252,6 +263,7 @@ const PhraseLang _de = PhraseLang(
   allergyIntro: 'Ich habe eine Lebensmittelallergie. Ich kann nicht essen:',
   containsQ: 'Enthält dieses Gericht eine dieser Zutaten?',
   thanks: 'Vielen Dank für Ihre Hilfe.',
+  containsItemQ: 'Ist "{item}" hier enthalten?',
   sentences: {
     'vegan':
         'Ich bin Veganer(in). Ich esse keine tierischen Produkte: kein Fleisch, keinen Fisch, keine Eier, keine Milchprodukte, keinen Honig.',
@@ -291,6 +303,7 @@ const PhraseLang _th = PhraseLang(
   allergyIntro: 'ฉันแพ้อาหาร ฉันกินสิ่งเหล่านี้ไม่ได้:',
   containsQ: 'เมนูนี้มีส่วนผสมเหล่านี้ไหมคะ/ครับ?',
   thanks: 'ขอบคุณมากค่ะ/ครับ',
+  containsItemQ: 'อันนี้มี "{item}" ไหมคะ/ครับ?',
   sentences: {
     'vegan':
         'ฉันเป็นวีแกน กินผลิตภัณฑ์จากสัตว์ไม่ได้เลย ทั้งเนื้อ ปลา ไข่ นม และน้ำผึ้ง',
@@ -350,4 +363,15 @@ String buildPhraseCard(Set<String> activeIds, PhraseLang lang) {
   lines.addAll(sentenceLines);
   lines.add(lang.thanks);
   return lines.join('\n');
+}
+
+/// 検出した成分名 [ingredient] を差し込んだ「これに◯◯は入っていますか？」を
+/// [lang] で組み立てる。テンプレートが無い言語は英語にフォールバックする。
+///
+/// [ingredient] は判定で一致したキーワードそのもの（例: だし・bouillon）。
+/// メニューに書かれていた語をそのまま見せるので、店員が原文と突き合わせられる。
+String buildIngredientQuestion(String ingredient, PhraseLang lang) {
+  final template =
+      lang.containsItemQ.isNotEmpty ? lang.containsItemQ : _en.containsItemQ;
+  return template.replaceAll('{item}', ingredient);
 }

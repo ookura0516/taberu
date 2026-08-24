@@ -29,6 +29,35 @@ void main() {
     });
   });
 
+  group('成分差し込み質問（要確認キーワード → 現地語カード）', () {
+    test('全言語に {item} 入りテンプレートがある', () {
+      for (final lang in kPhraseLangs) {
+        expect(lang.containsItemQ, contains('{item}'), reason: lang.code);
+      }
+    });
+
+    test('成分名がテンプレートに差し込まれ、{item} が残らない', () {
+      for (final lang in kPhraseLangs) {
+        final q = buildIngredientQuestion('だし', lang);
+        expect(q, contains('だし'), reason: lang.code);
+        expect(q, isNot(contains('{item}')), reason: lang.code);
+      }
+    });
+
+    test('テンプレートが無い言語は英語にフォールバックする', () {
+      const bare = PhraseLang(
+        code: 'xx',
+        name: 'テスト語',
+        flag: '🏳️',
+        allergyIntro: '',
+        containsQ: '',
+        thanks: '',
+      );
+      expect(buildIngredientQuestion('bouillon', bare),
+          'Does this contain "bouillon"?');
+    });
+  });
+
   group('判定ロジック', () {
     Verdict v(String text, Set<String> ids) =>
         logic.Matcher.evaluate(rawText: text, activeIds: ids).overall;

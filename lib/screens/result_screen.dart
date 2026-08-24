@@ -10,6 +10,7 @@ import '../models/restriction.dart';
 import '../models/scan_result.dart';
 import '../providers/profile_provider.dart';
 import '../theme.dart';
+import '../widgets/ingredient_ask_sheet.dart';
 import 'phrases_screen.dart';
 import 'safe_list_screen.dart';
 
@@ -164,12 +165,13 @@ class ResultScreen extends StatelessWidget {
               children: [
                 if (result.dangerHits.isNotEmpty) ...[
                   _sectionTitle('検出された制限成分', kDanger),
-                  for (final h in result.dangerHits) _hitCard(h, kDanger),
+                  for (final h in result.dangerHits) _hitCard(context, h, kDanger),
                   const SizedBox(height: 8),
                 ],
                 if (result.cautionHits.isNotEmpty) ...[
                   _sectionTitle('要確認の項目', kCaution),
-                  for (final h in result.cautionHits) _hitCard(h, kCaution),
+                  for (final h in result.cautionHits)
+                    _hitCard(context, h, kCaution),
                   const SizedBox(height: 8),
                 ],
                 if (result.overall == Verdict.ok)
@@ -225,10 +227,9 @@ class ResultScreen extends StatelessWidget {
                 fontSize: 16, fontWeight: FontWeight.bold, color: c)),
       );
 
-  Widget _hitCard(RestrictionHit h, Color c) {
+  Widget _hitCard(BuildContext context, RestrictionHit h, Color c) {
     final r = kRestrictionById[h.restrictionId];
     if (r == null) return const SizedBox.shrink();
-    final matches = [...h.dangerMatches, ...h.cautionMatches];
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
@@ -246,9 +247,9 @@ class ResultScreen extends StatelessWidget {
                       style: const TextStyle(
                           fontWeight: FontWeight.bold, fontSize: 15)),
                   const SizedBox(height: 4),
-                  if (matches.isNotEmpty)
+                  if (h.dangerMatches.isNotEmpty)
                     Text(
-                      '一致した語: ${matches.take(8).join('、')}',
+                      '一致した語: ${h.dangerMatches.take(8).join('、')}',
                       style: TextStyle(fontSize: 12.5, color: c),
                     ),
                   if (h.dishMatches.isNotEmpty)
@@ -257,6 +258,36 @@ class ResultScreen extends StatelessWidget {
                       '（レシピは店によって違います）',
                       style: TextStyle(fontSize: 12.5, color: c),
                     ),
+                  // 要確認キーワードは「聞けば済む」ものが多い（だし・ブイヨン・
+                  // ゼラチン等）。タップで成分名入りの現地語カードを開き、
+                  // その場で店員に確認できるようにする。
+                  if (h.cautionMatches.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final kw in h.cautionMatches.take(8))
+                          ActionChip(
+                            avatar:
+                                Icon(Icons.translate, size: 16, color: c),
+                            label: Text(kw),
+                            labelStyle:
+                                TextStyle(fontSize: 12.5, color: c),
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () =>
+                                showIngredientAskSheet(context, kw),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'タップすると「これに◯◯は入っていますか？」の'
+                      '現地語カードを店員に見せられます',
+                      style:
+                          TextStyle(fontSize: 11, color: Colors.black54),
+                    ),
+                  ],
                 ],
               ),
             ),
